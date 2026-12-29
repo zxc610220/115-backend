@@ -198,7 +198,8 @@ def call_model(messages):
         "parallel_tool_calls": False,
         "max_completion_tokens": 2048,
         "reasoning_effort": "low",
-        "reasoning_format": "hidden",
+        # GPT-OSS does not accept reasoning_format; use include_reasoning instead.
+        "include_reasoning": False,
     }
 
     response = requests.post(
