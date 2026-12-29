@@ -108,3 +108,11 @@ Get-Content .\agent_trace.jsonl
 ## AI 協作與已知限制
 
 AI 協助建立 Week 5 guard、trace harness 與離線測試；以 `week5_selftest.py` 驗證工具護欄、trace 格式與 timeout 停止行為。固定四筆 trace 由 `week5_guard.py` 實際產生。此版本只允許抓取單一示範 URL，讀檔只支援 `data/*.txt`；尚未加入 Week 6 CLI 與自訂重複呼叫限制。
+
+
+## 真實 Groq 執行證據
+
+- [正常執行紀錄](./agent_trace_success.jsonl)：Groq 回應 HTTP 200，讀取 `data/notes.txt` 成功，第二輪正常 final。
+- [真實 Timeout 紀錄](./agent_trace_timeout.jsonl)：將 `TIMEOUT=0.001` 設為 1 毫秒後，真實 Groq HTTP 請求逾時；Trace 只有 request 與 stop，不包含虛構的 response status。
+
+這兩份紀錄來自使用者實際執行後提供的終端輸出，非模擬資料。正常執行與 Timeout 測試完成後，平常請把 `TIMEOUT` 恢復為 `60`。
