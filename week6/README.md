@@ -72,3 +72,18 @@ py .\\harness.py "Read missing.txt first. If it fails, fetch https://example.com
 AI 協助整理模組整合、CLI、JSONL trace 與重複呼叫限制。使用者需自行執行 Groq CLI 任務並檢查 \`demo.jsonl\`；本週替身模型測試驗證重複呼叫限制的前後差異，避免用示意輸出取代真實執行證據。
 
 已知限制：Dry Run 仍會呼叫模型 API；工具白名單目前刻意只包含一個示範 URL；同一組工具參數在單次任務內只允許一次，若任務本身真的需要重試，需調整 policy。
+
+## Before / After 比較紀錄
+
+使用 Week 4／5 的工具執行器搭配固定的替身模型呼叫序列，重複提出兩次完全相同的 `read_file({"path":"notes.txt"})`：
+
+```powershell
+py .\\week6\\repeat_guard_comparison.py
+```
+
+此指令會產生 `week6/repeat_guard_comparison.jsonl`。預期差異：
+
+- Before：兩次都由 Week 5 guard 執行，兩筆都是 `ok: true`。
+- After：第一次 `ok: true`；第二次 `ok: false`，`error: duplicate_call_limit`。
+
+這是固定替身序列的政策比較紀錄，不是 Groq API 執行紀錄。真實任務的模型呼叫與工具流程則由根目錄的 `harness.py` 和 `demo.jsonl` 驗收。
