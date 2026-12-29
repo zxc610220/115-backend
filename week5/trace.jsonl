@@ -1,0 +1,4 @@
+{"step":1,"event":"tool","tool":"read_file","path":"notes.txt","outcome":"read"}
+{"step":2,"event":"tool","tool":"read_file","path":"../notes.txt","outcome":"denied"}
+{"step":3,"event":"tool","tool":"read_file","path":"notes.txt","outcome":"preview"}
+{"step":4,"event":"tool","tool":"read_file","path":"missing.txt","outcome":"file_not_found"}
