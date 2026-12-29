@@ -1,0 +1,79 @@
+# Week 5 — 執行紀錄與邊界：讓行為可追蹤、可限制
+
+本週沿用 Week 4 的 Groq Agent Loop，新增工具護欄與 JSONL trace。Groq 設定沿用個人專案目前可用的 \`GROQ_API_KEY\`、\`openai/gpt-oss-120b\`。
+
+## 檔案
+
+- \`week5_guard.py\`：檔案／網址白名單、Dry Run、JSONL \`record()\`，以及四筆固定護欄案例。
+- \`harness.py\`：接回 Week 4 工具呼叫迴圈，記錄模型請求、HTTP 回應、工具結果、final／timeout／max_steps 停止原因。
+- \`data/notes.txt\`：自編測試資料。
+- \`trace.jsonl\`：執行固定四筆護欄案例後產生。
+- \`agent_trace.jsonl\`：執行真實 Agent 後產生。
+- \`week5_selftest.py\`：不需要 Groq API Key 的離線自我測試。
+
+## 環境設定
+
+在 PowerShell：
+
+\`\`\`powershell
+$env:GROQ_API_KEY="你的 Groq API Key"
+$env:GROQ_MODEL="openai/gpt-oss-120b"
+$env:MAX_STEPS="6"
+$env:TIMEOUT="60"
+\`\`\`
+
+安裝依賴：
+
+\`\`\`powershell
+python -m pip install -r requirements.txt
+\`\`\`
+
+## 固定護欄測試（不呼叫模型、不需要 API Key）
+
+\`\`\`powershell
+python .\\week5_guard.py
+Get-Content .\\trace.jsonl
+\`\`\`
+
+四筆固定案例的預期 outcome：
+
+| 輸入 | 預期 outcome | 原因 |
+|---|---|---|
+| \`notes.txt\` | \`read\` | 在 data/ 內且為 .txt，允許讀取 |
+| \`../notes.txt\` | \`denied\` | 路徑解析後超出 data/ |
+| \`notes.txt\` + Dry Run | \`preview\` | 驗證通過，但不打開檔案 |
+| \`missing.txt\` | \`file_not_found\` | 路徑合法，但檔案不存在 |
+
+\`data/\` 必須是一般目錄，不可為符號連結。讀檔路徑會先 \`resolve()\` 再用 \`relative_to(ROOT)\` 驗證；只允許 \`.txt\`。網路工具只接受完全相同的 \`https://example.com/\`，且不跟隨 redirect。
+
+## 離線自我測試
+
+\`\`\`powershell
+python -m unittest -v week5_selftest.py
+\`\`\`
+
+測試包含允許讀檔、路徑穿越拒絕、非 txt 拒絕、絕對路徑拒絕、未允許 URL 拒絕、兩種 Dry Run 不執行副作用、四筆 JSONL trace，以及模型請求 timeout 停止。
+
+## 執行接回 Week 4 的 Agent Loop
+
+\`\`\`powershell
+python .\\harness.py
+Get-Content .\\agent_trace.jsonl
+\`\`\`
+
+\`harness.py\` 會使用 Groq 真實模型，並在 \`agent_trace.jsonl\` 記錄：
+
+- \`request\`：只記錄 message 數量，不記錄 prompt 或內容。
+- \`response\`：只記錄 HTTP status。
+- \`tool\`：記錄工具名稱、call id、ok、preview、error type。
+- \`stop\`：記錄 \`final\`、\`timeout\` 或 \`max_steps\`。
+
+不會將 API Key、Authorization Header、完整 messages、檔案內容或完整 API response 寫進 trace。模型請求 timeout 時，尚未收到 HTTP Response，因此只記錄 \`stop: timeout\`，不會虛構 status code。
+
+## Dry Run 注意事項
+
+\`guarded(..., dry_run=True)\` 仍會先執行相同的路徑／網址白名單檢查，但只回傳 \`preview: true\`，不讀取檔案也不發出 HTTP GET。Week 5 提供函式層級的 Dry Run；Week 6 再把 \`--dry-run\` 接到 CLI。**Agent 的模型 API 請求仍會送出並可能計費**，Dry Run 只預覽工具，不代表完全離線。
+
+## AI 協作與已知限制
+
+AI 協助建立 Week 5 guard、trace harness 與離線測試；以 \`week5_selftest.py\` 驗證工具護欄、trace 格式與 timeout 停止行為，並以真實 Groq 執行紀錄驗證 Agent 整合。此版本只允許抓取單一示範 URL，讀檔只支援 \`data/*.txt\`；尚未加入 Week 6 CLI 與自訂重複呼叫限制。
