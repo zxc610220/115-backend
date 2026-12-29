@@ -280,7 +280,7 @@ def run(task):
 if __name__ == "__main__":
     TASK = (
         "請依照以下順序完成任務，不要跳過第一步："
-        "第一步，呼叫 read_file 讀取 week4_missing_notes_for_demo.txt。"
+        "第一步，呼叫 read_file 讀取 notes.txt。"
         "如果收到 file_not_found 錯誤，請在下一輪改用 http_get 抓取 https://example.com/。"
         "最後用繁體中文說明讀檔失敗的原因，以及 http_get 的 HTTP 狀態碼和網頁摘要。"
     )
