@@ -63,6 +63,10 @@ python -m unittest -v week4_selftest.py
 
 測試涵蓋未知工具、JSON 格式錯誤、缺少必要參數、檔案不存在、本機 HTTP 200、本機 HTTP 404、timeout，以及失敗工具結果是否確實回填至下一輪模型 messages。
 
+## 真實 Groq 執行紀錄
+
+本次真實 Groq API 執行結果已整理於 [`week4_execution_log.md`](./week4_execution_log.md)，包含兩輪工具呼叫、一輪 final，以及 `messages` 數量變化。
+
 ## Week 4 繳交證據
 
 1. `week4_multi_tools.py`：兩個工具、工具註冊表、統一結果格式與錯誤回填。
