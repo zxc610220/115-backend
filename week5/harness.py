@@ -19,8 +19,8 @@ from week5_guard import guarded, record  # noqa: E402
 API_URL = "https://api.groq.com/openai/v1/chat/completions"
 MODEL = os.getenv("GROQ_MODEL", os.getenv("MODEL", WEEK4_MODEL))
 MAX_STEPS = int(os.getenv("MAX_STEPS", "6"))
-TIMEOUT = int(os.getenv("TIMEOUT", "60"))
-if MAX_STEPS < 1 or TIMEOUT < 1:
+TIMEOUT = float(os.getenv("TIMEOUT", "60"))
+if MAX_STEPS < 1 or TIMEOUT <= 0:
     raise ValueError("MAX_STEPS and TIMEOUT must be positive")
 
 # Copy the Week 4 schemas, then tighten their descriptions for this week's guards.
