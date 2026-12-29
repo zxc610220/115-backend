@@ -11,28 +11,29 @@
 - `agent_trace.jsonl`：執行真實 Agent 後產生。
 - `week5_selftest.py`：不需要 Groq API Key 的離線自我測試。
 
-## 環境設定
+## 在 Windows PowerShell 執行
 
-在 PowerShell：
+先進入 Week 5 資料夾：
 
 ```powershell
+cd C:\Users\User\Desktop\115-backend\week5
+```
+
+安裝依賴並設定 Groq：
+
+```powershell
+python -m pip install -r requirements.txt
 $env:GROQ_API_KEY="你的 Groq API Key"
 $env:GROQ_MODEL="openai/gpt-oss-120b"
 $env:MAX_STEPS="6"
 $env:TIMEOUT="60"
 ```
 
-安裝依賴：
-
-```powershell
-python -m pip install -r requirements.txt
-```
-
 ## 固定護欄測試（不呼叫模型、不需要 API Key）
 
 ```powershell
-python .\\week5_guard.py
-Get-Content .\\trace.jsonl
+python .\week5_guard.py
+Get-Content .\trace.jsonl
 ```
 
 四筆固定案例的預期 outcome：
@@ -52,13 +53,15 @@ Get-Content .\\trace.jsonl
 python -m unittest -v week5_selftest.py
 ```
 
-測試包含允許讀檔、路徑穿越拒絕、非 txt 拒絕、絕對路徑拒絕、未允許 URL 拒絕、兩種 Dry Run 不執行副作用、四筆 JSONL trace，以及模型請求 timeout 停止。
+目前 9 項離線測試涵蓋允許讀檔、路徑穿越拒絕、非 txt 拒絕、絕對路徑拒絕、未允許 URL 拒絕、兩種 Dry Run 不執行副作用、四筆 JSONL trace，以及模型請求 timeout 停止。
 
 ## 執行接回 Week 4 的 Agent Loop
 
+先確認已設定 `GROQ_API_KEY`，再執行：
+
 ```powershell
-python .\\harness.py
-Get-Content .\\agent_trace.jsonl
+python .\harness.py
+Get-Content .\agent_trace.jsonl
 ```
 
 `harness.py` 會使用 Groq 真實模型，並在 `agent_trace.jsonl` 記錄：
@@ -76,4 +79,4 @@ Get-Content .\\agent_trace.jsonl
 
 ## AI 協作與已知限制
 
-AI 協助建立 Week 5 guard、trace harness 與離線測試；以 `week5_selftest.py` 驗證工具護欄、trace 格式與 timeout 停止行為，並以真實 Groq 執行紀錄驗證 Agent 整合。此版本只允許抓取單一示範 URL，讀檔只支援 `data/*.txt`；尚未加入 Week 6 CLI 與自訂重複呼叫限制。
+AI 協助建立 Week 5 guard、trace harness 與離線測試；以 `week5_selftest.py` 驗證工具護欄、trace 格式與 timeout 停止行為。固定四筆 trace 由 `week5_guard.py` 實際產生。此版本只允許抓取單一示範 URL，讀檔只支援 `data/*.txt`；尚未加入 Week 6 CLI 與自訂重複呼叫限制。
