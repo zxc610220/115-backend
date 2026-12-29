@@ -55,6 +55,34 @@ python -m unittest -v week5_selftest.py
 
 目前 9 項離線測試涵蓋允許讀檔、路徑穿越拒絕、非 txt 拒絕、絕對路徑拒絕、未允許 URL 拒絕、兩種 Dry Run 不執行副作用、四筆 JSONL trace，以及模型請求 timeout 停止。
 
+## Timeout 測試
+
+先用正常值執行真實 Agent，確認成功 trace：
+
+```powershell
+$env:TIMEOUT="60"
+py .\\harness.py
+Copy-Item .\\agent_trace.jsonl .\\agent_trace_success.jsonl
+```
+
+要測試真實 Groq HTTP 請求逾時，可暫時將 timeout 設成極短的小數秒：
+
+```powershell
+$env:TIMEOUT="0.001"
+py .\\harness.py
+Get-Content .\\agent_trace.jsonl
+```
+
+如果請求超過 0.001 秒，預期 trace 會有 `request` 和 `stop: timeout`，中間不會有 `response`，因為 HTTP 回應尚未收到。由於這個值非常短，結果依當次網路狀況而定；若仍完成，就不能把它記作 timeout 成功。
+
+測試後恢復正常 timeout：
+
+```powershell
+$env:TIMEOUT="60"
+```
+
+**注意：** `0.001` 秒只用於刻意觸發 timeout 的測試，不要作為正常執行設定。此測試仍會嘗試連接 Groq，可能產生一次 API 請求；若在連線前逾時，通常不會收到模型回應。
+
 ## 執行接回 Week 4 的 Agent Loop
 
 先確認已設定 `GROQ_API_KEY`，再執行：
