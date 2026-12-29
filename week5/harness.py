@@ -29,8 +29,16 @@ for schema in TOOL_SCHEMAS:
     function = schema["function"]
     if function["name"] == "http_get":
         function["description"] = "Fetch only https://example.com/"
+        function["parameters"]["properties"]["url"]["description"] = (
+            "Must be exactly https://example.com/ including the trailing slash."
+        )
     elif function["name"] == "read_file":
-        function["description"] = "Read a .txt file relative to data/"
+        function["description"] = (
+            "Read a .txt file relative to data/; pass notes.txt, not data/notes.txt."
+        )
+        function["parameters"]["properties"]["path"]["description"] = (
+            "A relative .txt filename under data/, for example notes.txt. Do not add data/ prefix."
+        )
 
 
 def call_model(messages, stream, step):
@@ -140,7 +148,7 @@ def run(task, stream, dry_run=False):
 
 if __name__ == "__main__":
     task = (
-        "先讀取 data/notes.txt，再說明筆記內容。"
+        "先使用 read_file 讀取 notes.txt（工具路徑以 data/ 為根目錄，請不要再加 data/ 前綴），再說明筆記內容。"
         "如果成功，請簡短摘要；如果失敗，請說明原因。"
     )
     trace_path = Path(__file__).parent / "agent_trace.jsonl"
