@@ -264,7 +264,6 @@ def run(task):
                 {
                     "role": "tool",
                     "tool_call_id": tool_call["id"],
-                    "name": name,
                     "content": json.dumps(result, ensure_ascii=False),
                 }
             )
