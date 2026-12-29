@@ -1,0 +1,6 @@
+{"step":1,"event":"request","messages":1}
+{"step":1,"event":"response","status":200}
+{"step":1,"event":"tool","tool":"read_file","call_id":"fc_a6bd0025-80bd-4b43-bdce-c6b64d5c4006","ok":true,"preview":false,"error":null}
+{"step":2,"event":"request","messages":3}
+{"step":2,"event":"response","status":200}
+{"step":2,"event":"stop","reason":"final"}
