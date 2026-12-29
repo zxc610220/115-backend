@@ -8,9 +8,10 @@
 - Groq API Key（只有執行真實模型流程時需要）
 - Python 套件：`requests`
 
-安裝依賴：
+如果從 Repository 根目錄操作，先執行：
 
 ```powershell
+cd .\week4
 python -m pip install -r requirements.txt
 ```
 
@@ -21,13 +22,13 @@ $env:GROQ_API_KEY="你的 Groq API Key"
 $env:GROQ_MODEL="openai/gpt-oss-120b"
 ```
 
-執行真實 Agent：
+## 執行真實 Agent
 
 ```powershell
 python .\week4_multi_tools.py
 ```
 
-預設任務會先要求讀取不存在的 `week4_missing_notes_for_demo.txt`，再根據 `file_not_found` 回填改用 `http_get` 抓取 `https://example.com/`。實際工具選擇與 log 以模型當次回應為準。
+預設任務會先要求讀取不存在的 `notes.txt`，收到 `file_not_found` 後再改用 `http_get` 抓取 `https://example.com/`。實際工具選擇與輸出仍以 Groq 當次回應為準。
 
 ## 工具與錯誤格式
 
@@ -50,21 +51,23 @@ python .\week4_multi_tools.py
 {"ok": false, "tool": "read_file", "error": {"type": "file_not_found", "message": "...", "path": "notes.txt"}}
 ```
 
-## 不需 API Key 的七種工具層測試
+`role: tool` 訊息只包含 `role`、`tool_call_id`、`content`；成功或失敗信封放在 `content` 的 JSON 字串內。
 
-在本資料夾執行：
+## 不需 API Key 的離線自我測試
+
+在 `week4` 資料夾執行：
 
 ```powershell
 python -m unittest -v week4_selftest.py
 ```
 
-測試涵蓋未知工具、JSON 格式錯誤、缺少必要參數、檔案不存在、本機 HTTP 200、本機 HTTP 404，以及接受連線但不回應的 timeout。另外也會測試失敗的 tool result 是否確實回填至下一輪模型 messages。
+測試涵蓋未知工具、JSON 格式錯誤、缺少必要參數、檔案不存在、本機 HTTP 200、本機 HTTP 404、timeout，以及失敗工具結果是否確實回填至下一輪模型 messages。
 
 ## Week 4 繳交證據
 
 1. `week4_multi_tools.py`：兩個工具、工具註冊表、統一結果格式與錯誤回填。
-2. 成功與失敗各一組真實 Groq 執行紀錄。失敗紀錄需看見 `ok False`、`error.type`，以及下一輪模型回應有提到該錯誤。
+2. 成功與失敗各一組真實 Groq 執行紀錄。失敗紀錄需看到 `ok False`、`error.type`，以及下一輪模型回應提到該錯誤。
 
-目前的程式與本機測試不會偽造 Groq 執行紀錄。真實紀錄需在設定自己的 `GROQ_API_KEY` 後執行並保存。
+離線測試與替身模型測試只能證明工具層和回填流程，不可取代真實 Groq 執行紀錄。真實紀錄需在設定自己的 `GROQ_API_KEY` 後執行並保存。
 
-> 注意：本週教材的 `read_file` 尚未加入目錄白名單；路徑限制與 Dry Run 是 Week 5 的範圍。不要讓不可信任的模型或使用者輸入取得此工具的任意檔案讀取權限。
+> 注意：本週教材的 `read_file` 尚未加入目錄白名單；路徑限制與 `--dry-run` 是 Week 5 的範圍。不要讓不可信任的模型或使用者輸入取得此工具的任意檔案讀取權限。
