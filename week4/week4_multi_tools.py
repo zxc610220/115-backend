@@ -268,8 +268,13 @@ def run(task):
                 }
             )
 
+            if result["ok"]:
+                detail = f"status_code {result['result'].get('status_code', 'n/a')}"
+            else:
+                detail = f"error.type {result['error']['type']}"
+
             print(
-                f"step {step} tool_call  {name}  ok {result['ok']}"
+                f"step {step} tool_call  {name}  ok {result['ok']}  {detail}"
                 f"  messages {before} -> {len(messages)}"
             )
 
